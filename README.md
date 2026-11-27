@@ -1,11 +1,11 @@
 # 몬젤 외모정병 아카이브
 
-이다연 졸업전시 웹사이트. GitHub Pages(화면) + Firebase Firestore(글 저장) + Firebase Auth(관리자 로그인).
+이다연 졸업전시 웹사이트. GitHub Pages(화면) + Firebase Realtime Database(글 저장) + Firebase Auth(관리자 로그인).
 
 ## 파일
 - `index.html` — 사이트 전체
 - `firebase-config.js` — Firebase 연결값, 관리자 이메일
-- `firestore.rules` — 저장소 보안 규칙 (누구나 쓰기·읽기, 숨기기·삭제는 관리자만)
+- `database.rules.json` — 저장소 보안 규칙 (누구나 쓰기·읽기, 숨기기·삭제는 관리자만)
 - `assets/`, `fonts/` — 로고, 캐릭터, 아이콘, Pretendard(SIL OFL 1.1)
 
 ## 관리자

@@ -137,7 +137,7 @@ body.admin .admin-badge{display:flex;align-items:center;gap:8px}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { getDatabase, ref, push, set, update, remove, onValue, query, orderByChild } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 import { firebaseConfig, ADMIN_EMAILS } from "./firebase-config.js";
 {
@@ -443,7 +443,7 @@ armIdle(60000);
 
 // ---------- 관리자 모드 (Ctrl+Shift+H 또는 주소 끝 #admin) ----------
 function setAdmin(on){ admin = on; document.body.classList.toggle("admin", on); render(); }
-// 관리자 로그인 (Google). 숨기기·삭제는 ADMIN_EMAILS 계정만 가능 (Firestore 규칙에서도 막음)
+// 관리자 로그인 (Google). 숨기기·삭제는 ADMIN_EMAILS 계정만 가능 (저장소 보안 규칙에서도 막음)
 let auth = null, me = null;
 const adminText = $("adminText"), adminBtn = $("adminBtn");
 const isAdminUser = u => !!u && u.emailVerified && ADMIN_EMAILS.map(x => x.toLowerCase()).includes((u.email || "").toLowerCase());
@@ -472,15 +472,20 @@ window.addEventListener("hashchange", () => setAdmin(location.hash === "#admin")
   try {
     if (!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("YOUR")) throw new Error("firebase-config.js가 비어 있어요");
     const app = initializeApp(firebaseConfig);
-    const fs = getFirestore(app);
+    const rdb = getDatabase(app);
     auth = getAuth(app);
     onAuthStateChanged(auth, u => { me = u; paintAdmin(); });
     // 아래 코드가 쓰는 모양에 맞춘 작은 연결부
+    // Realtime Database를 아래 코드가 쓰는 모양으로 감싼 연결부
     db = {
-      doc: p => { const r = doc(fs, p); return {update: d => updateDoc(r, d), delete: () => deleteDoc(r)}; },
+      doc: p => { const r = ref(rdb, p); return {update: d => update(r, d), delete: () => remove(r)}; },
       collection: p => ({
-        doc: () => { const r = doc(collection(fs, p)); return {id: r.id, set: d => setDoc(r, d)}; },
-        orderBy: (f, dir) => ({ onSnapshot: (next, err) => onSnapshot(query(collection(fs, p), orderBy(f, dir)), next, err) })
+        doc: () => { const r = push(ref(rdb, p)); return {id: r.key, set: d => set(r, d)}; },
+        orderBy: f => ({ onSnapshot: (next, err) => onValue(query(ref(rdb, p), orderByChild(f)), snap => {
+          const docs = [];
+          snap.forEach(c => { const v = c.val(); docs.push({id: c.key, data: () => v}); });
+          next({docs, metadata: {fromCache: false}});
+        }, err) })
       })
     };
   } catch (err) { console.warn(err); db = null; }
