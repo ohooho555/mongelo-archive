@@ -10,4 +10,4 @@ export const firebaseConfig = {
 };
 
 // 숨기기·삭제를 할 수 있는 관리자 Google 계정 (database.rules.json에도 같은 주소를 넣어야 해요)
-export const ADMIN_EMAILS = ["ADMIN@gmail.com"];
+export const ADMIN_EMAILS = ["ohsa2569@gmail.com", "ekdusvv@gmail.com"];

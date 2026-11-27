@@ -6,7 +6,7 @@
       ".read": true,
       ".indexOn": ["createdAt"],
       "$id": {
-        ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email_verified == true && (auth.token.email == 'ADMIN@gmail.com'))",
+        ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email_verified == true && (auth.token.email == 'ohsa2569@gmail.com' || auth.token.email == 'ekdusvv@gmail.com'))",
         ".validate": "newData.hasChildren(['text', 'createdAt', 'hidden'])",
         "text": { ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 400" },
         "createdAt": { ".validate": "newData.isNumber()" },
