@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>몬젤 외모정병 아카이브</title>
+<style>
+/* VOICE: 전시장 키오스크. 조용한 흑백, 고백을 받아 적는 종이 쪽지.
+   IDEA: 유리병에 넣는 쪽지 — 쓰고 나면 벽(아카이브)에 붙는다.
+   PICTURE: Figma 원본의 MONGELO 로고와 검은 몬젤 캐릭터 그대로.
+   COLOUR and TYPE: 흰 바탕, 검정, 베이지 #e5e5da / Pretendard Medium·SemiBold.
+   LAYOUT: 1920 기준 중앙 정렬 히어로 + 7열 카드 아카이브(간격 7, 줄 간격 20). */
+@font-face{font-family:"Pretendard";font-weight:500;font-display:block;src:url("fonts/Pretendard-Medium.woff2") format("woff2")}
+@font-face{font-family:"Pretendard";font-weight:600;font-display:block;src:url("fonts/Pretendard-SemiBold.woff2") format("woff2")}
+:root{color-scheme:light;--beige:#e5e5da;--ink:#000;--bg:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:500;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+/* ---------- 히어로 (1920×1080 프레임 좌표 그대로) ---------- */
+.hero{position:relative;height:1389px}
+.abs{position:absolute;left:50%;transform:translateX(-50%)}
+.logo{top:112px;width:280.304px;height:160.909px;margin-left:9.26px}
+.char{top:287px;width:325.1px;height:448.958px;margin-left:9.8px;display:block}
+.q{top:736px;margin:0;font-weight:600;font-size:24.337px;line-height:1.193;white-space:nowrap}
+.hint,.notice{margin:0;font-size:14px;line-height:19.84px;text-align:center;white-space:nowrap}
+.hint{top:780px}.notice{top:954px}
+.scroll-t{top:1022px;margin:0 0 0 -.5px;font-size:14.345px;line-height:1.193}
+.arrows{top:1067.33px;width:20px;height:293.33px;overflow:visible}
+.arrows path{fill:none;stroke:#000;stroke-width:1.33333;animation:wave 2.6s ease-in-out infinite;animation-delay:calc(var(--i) * 70ms)}
+@keyframes wave{0%,100%{opacity:1}45%{opacity:.15}}
+
+/* 입력 상자: 아래 끝(939)을 고정하고 위로 커진다 */
+.box{position:absolute;left:50%;bottom:450px;width:426px;height:104px;margin-left:-213px;background:var(--beige);
+  transition:height .62s cubic-bezier(.34,1.42,.5,1),background-color .25s ease,transform .62s cubic-bezier(.34,1.42,.5,1);
+  transform-origin:50% 100%;cursor:text;z-index:5}
+.box .caret{position:absolute;left:22px;top:34px;width:.6px;height:36.8px;background:#000;animation:blink 1.06s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.box .reward{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--beige);font-size:14px;line-height:1.193;opacity:0;transition:opacity .2s}
+.box:not(.open):hover,.box:not(.open):focus-visible{background:#000}
+.box:not(.open):hover .caret,.box:not(.open):focus-visible .caret{background:var(--beige)}
+.box:not(.open):hover .reward,.box:not(.open):focus-visible .reward{opacity:1}
+.box:focus-visible{outline:2px solid #000;outline-offset:4px}
+.box.open{height:617px;background:rgba(229,229,218,.9);cursor:default;animation:swoosh .62s cubic-bezier(.34,1.42,.5,1)}
+@keyframes swoosh{0%{transform:scaleX(1)}35%{transform:scaleX(.9)}70%{transform:scaleX(1.03)}100%{transform:scaleX(1)}}
+.box.closing{animation:shrink .45s cubic-bezier(.6,-.3,.4,1)}
+@keyframes shrink{0%{transform:scaleX(1)}50%{transform:scaleX(1.06)}100%{transform:scaleX(1)}}
+.box.open .caret,.box.open .reward{display:none}
+.write{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .18s}
+.box.open .write{opacity:1;pointer-events:auto;transition:opacity .3s .28s}
+.write textarea{flex:1;width:100%;margin:0;border:0;outline:0;resize:none;background:transparent;padding:14px 19px 8px;
+  font:600 24.34px/39px "Pretendard",sans-serif;color:#000;caret-color:#000;word-break:break-all;overflow-y:auto}
+.write .foot{position:relative;height:72px;display:flex;align-items:center;justify-content:center}
+.write .count{position:absolute;right:19px;font-size:12px;opacity:.45;font-variant-numeric:tabular-nums}
+.write .count.over{opacity:1}
+.measure{position:absolute;left:-9999px;top:0;visibility:hidden;width:calc((1920px - 42px) / 7 - 71px);margin:0;font-weight:600;font-size:24.34px;line-height:39px;white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere}
+.write .msg{position:absolute;left:19px;font-size:12px;opacity:.6}
+.send{min-height:44px;padding:0 28px;font-weight:600;font-size:13.26px;letter-spacing:-.928px;transition:opacity .2s}
+.send:disabled{opacity:.3;cursor:default}
+.send:not(:disabled):hover{text-decoration:underline;text-underline-offset:4px}
+.send:focus-visible{outline:1.5px solid #000;outline-offset:-6px}
+
+/* ---------- 아카이브 ---------- */
+.archive{padding:0 0 160px}
+.a-title{margin:0;height:26px;font-size:14.345px;line-height:1.193;text-align:center;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:7px;row-gap:20px;align-items:start}
+.card{position:relative;background:var(--beige);padding:32px 36px 31px 35px;min-height:102px}
+.card p{margin:0;font-weight:600;font-size:24.34px;line-height:39px;white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere}
+.card .ico{position:absolute;left:50%;top:50%;width:103.005px;height:104px;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
+.card:hover{background:#000}
+.card:hover p{visibility:hidden}
+.card:hover .ico{opacity:1}
+.card.new{animation:drop .7s cubic-bezier(.34,1.56,.64,1)}
+@keyframes drop{0%{opacity:0;transform:translateY(-24px) rotate(-2deg)}100%{opacity:1;transform:none}}
+/* 날아가는 쪽지 + 도착 + 물결 + 보상 */
+.card.waiting{visibility:hidden}
+.fly{position:fixed;z-index:30;margin:0;pointer-events:none;transform-origin:50% 50%;box-shadow:0 18px 40px rgba(0,0,0,.18);will-change:transform,left,top}
+.fly p{transition:opacity .3s .2s}
+.card.land{animation:land .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes land{0%{transform:scale(1.08)}45%{transform:scale(.96,1.03)}100%{transform:none}}
+.card.ripple{animation:ripple .65s ease-out both}
+@keyframes ripple{0%{transform:none}30%{transform:translateY(-12px) rotate(var(--r,1deg))}60%{transform:translateY(3px)}100%{transform:none}}
+.card.reveal{background:#000;transition:background .3s}
+.card.reveal p{visibility:hidden}
+.card.reveal .ico{opacity:1;animation:spin 1.2s cubic-bezier(.34,1.56,.64,1)}
+@keyframes spin{0%{transform:translate(-50%,-50%) scale(.3) rotate(-180deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
+
+.empty,.status{grid-column:1/-1;text-align:center;font-size:14px;opacity:.5;padding:24px 0}
+.card .adm{display:none;position:absolute;top:6px;right:6px;z-index:2;gap:4px}
+.card .adm button{font-size:12px;padding:6px 10px;background:#fff;border:1px solid #000}
+.card .adm .del{background:#000;color:#fff}
+.card .adm .del.sure{background:#d00;border-color:#d00}
+body.admin.authed .card .adm{display:flex}
+body.admin .card:hover p{visibility:visible}
+body.admin .card:hover{background:var(--beige)}
+body.admin .card:hover .ico{opacity:0}
+.card.is-hidden{opacity:.3}
+.admin-badge{display:none;position:fixed;right:16px;bottom:16px;z-index:20;background:#000;color:#fff;font-size:12px;padding:8px 12px}
+body.admin .admin-badge{display:flex;align-items:center;gap:8px}
+.admin-badge button{font-size:12px;color:#000;background:#fff;padding:4px 10px}
+.admin-badge .dim{opacity:.6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section class="hero" aria-label="외모 고민 기록하기">
+  <img class="abs logo" src="assets/logo.svg" alt="MONGELO" width="280" height="161">
+  <img class="abs char" src="assets/character.png" alt="" width="325" height="449">
+  <h1 class="abs q">당신의 외모 고민은 무엇인지 적어주세요.</h1>
+  <p class="abs hint">장문 환영_콤플렉스_타인에게 받았던 평가_외모 만족도_요즘 트렌드<br>해본 노력_외모정병 극복방법_언제 자신감이 떨어지는지_일상의 영향 등</p>
+
+  <div class="box" id="box" tabindex="0" role="button" aria-label="고민 적기">
+    <span class="caret" aria-hidden="true"></span>
+    <span class="reward">작성 후, 유리병 속 몬젤 손가락 인형을 가져가주세요.</span>
+    <form class="write" id="form" autocomplete="off">
+      <textarea id="ta" maxlength="400" aria-label="외모 고민" tabindex="-1"></textarea>
+      <div class="foot">
+        <span class="msg" id="msg" aria-live="polite"></span>
+        <button class="send" id="send" type="submit" disabled tabindex="-1">기록하기</button>
+        <span class="count" id="count">0 / 12줄</span>
+      </div>
+    </form>
+  </div>
+
+  <p class="abs notice">참여 하신 분들에 한해 특별 보상이 있습니다.<br>솔직하게 기록해주세요.</p>
+  <p class="abs scroll-t">scroll</p>
+  <svg class="abs arrows" id="arrows" viewBox="0 0 20.6275 294.677" aria-hidden="true"></svg>
+</section>
+
+<section class="archive" id="archive">
+  <h2 class="a-title" id="aTitle">우리들의 외모정병 아카이브</h2>
+  <div class="grid" id="grid"><p class="status" id="status">기록을 불러오는 중…</p></div>
+</section>
+<p class="measure" id="measure" aria-hidden="true"></p>
+<div class="admin-badge" id="adminBadge"><span id="adminText">관리자 모드</span> <button type="button" id="adminBtn"></button> <span class="dim">· Ctrl+Shift+H로 끄기</span></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import { firebaseConfig, ADMIN_EMAILS } from "./firebase-config.js";
+{
+const MIN = 5, MAX_LINES = 12;
+const $ = id => document.getElementById(id);
+const box = $("box"), ta = $("ta"), send = $("send"), count = $("count"), msg = $("msg"), grid = $("grid"), form = $("form"), measure = $("measure");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+// 스크롤 화살표 25개 (Figma 좌표: 12px 간격)
+$("arrows").innerHTML = Array.from({length:25}, (_, i) => {
+  const y = (0.588235 + i * 12).toFixed(3), y2 = (5.92157 + i * 12).toFixed(3);
+  return `<path style="--i:${i}" d="M0.313725 ${y}L10.3137 ${y2}L20.3137 ${y}"/>`;
+}).join("");
+
+// ---------- 1920 기준 비율 맞춤 ----------
+let Z = 1;
+function fit(){
+  Z = document.documentElement.clientWidth / 1920;
+  document.documentElement.style.zoom = Z;
+  $("archive").style.minHeight = (window.innerHeight / Z) + "px";
+}
+fit();
+window.addEventListener("resize", fit);
+// 화면 좌표(보이는 px) → 페이지 안 CSS 좌표
+const css = r => ({left: r.left / Z, top: r.top / Z, width: r.width / Z, height: r.height / Z});
+
+// ---------- 입력 상자 열고 닫기 ----------
+const isOpen = () => box.classList.contains("open");
+function openBox(){
+  if (isOpen() || busy) return;
+  box.classList.remove("closing");
+  box.classList.add("open");
+  box.setAttribute("aria-label", "고민 작성 중");
+  ta.tabIndex = 0; send.tabIndex = 0;
+  setTimeout(() => ta.focus({preventScroll:true}), 260);
+}
+function closeBox(){
+  if (!isOpen()) return;
+  box.classList.remove("open");
+  box.classList.add("closing");
+  box.setAttribute("aria-label", "고민 적기");
+  ta.tabIndex = -1; send.tabIndex = -1;
+  ta.blur();
+  setTimeout(() => box.classList.remove("closing"), 460);
+}
+box.addEventListener("click", openBox);
+box.addEventListener("keydown", e => {
+  if (!isOpen() && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openBox(); }
+});
+document.addEventListener("pointerdown", e => {
+  if (isOpen() && !box.contains(e.target) && ta.value.trim() === "") closeBox();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && isOpen() && ta.value.trim() === "") closeBox();
+});
+
+// ---------- 글자 수 ----------
+const len = s => [...s].length;
+// 카드에 들어갔을 때 몇 줄인지 (카드와 같은 폭·글꼴로 재기)
+function lines(t){
+  if (!t) return 0;
+  measure.textContent = t + "\u200b";
+  return Math.round(measure.getBoundingClientRect().height / Z / 39);
+}
+let good = "";
+let saving = false, busy = false;
+function refresh(){
+  const n = lines(ta.value.trim()), real = len(ta.value.trim());
+  count.textContent = `${n} / ${MAX_LINES}줄`;
+  count.classList.toggle("over", n >= MAX_LINES);
+  send.disabled = saving || real < MIN || n > MAX_LINES;
+  if (!saving) msg.textContent = real > 0 && real < MIN ? `${MIN}자 이상 적어주세요` : n >= MAX_LINES ? `${MAX_LINES}줄까지만 쓸 수 있어요` : "";
+}
+ta.addEventListener("input", () => {
+  let v = ta.value;
+  if (lines(v.replace(/\s+$/, "")) > MAX_LINES) {
+    // 12줄을 넘으면 넘친 부분을 잘라냄
+    const cps = [...v]; let lo = 0, hi = cps.length;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; lines(cps.slice(0, m).join("").replace(/\s+$/, "")) <= MAX_LINES ? lo = m : hi = m - 1; }
+    v = cps.slice(0, lo).join(""); if (lines(v) > MAX_LINES) v = good;
+    ta.value = v;
+    refresh();
+    msg.textContent = `${MAX_LINES}줄까지만 쓸 수 있어요`;
+    return;
+  }
+  good = v;
+  refresh();
+});
+
+// ---------- 아카이브 그리기 (카드는 재사용해서 움직임이 끊기지 않게) ----------
+let entries = [], db = null, lastSent = {text:"", at:0}, loaded = false, admin = false, flyingId = null;
+const els = new Map();
+const ICON = "assets/icon.svg";
+
+function makeCard(e){
+  const c = document.createElement("article");
+  c.className = "card"; c.dataset.id = e.id;
+  const p = document.createElement("p");
+  const ico = document.createElement("img");
+  ico.className = "ico"; ico.src = ICON; ico.alt = ""; ico.width = 103; ico.height = 104;
+  const bar = document.createElement("div"); bar.className = "adm";
+  const hb = document.createElement("button"); hb.type = "button"; hb.className = "hide";
+  hb.addEventListener("click", () => toggleHidden(c.dataset.id));
+  const db_ = document.createElement("button"); db_.type = "button"; db_.className = "del"; db_.textContent = "삭제";
+  let sureT;
+  db_.addEventListener("click", () => {
+    if (!db_.classList.contains("sure")) {        // 한 번 더 눌러야 삭제 (실수 방지)
+      db_.classList.add("sure"); db_.textContent = "정말 삭제?";
+      sureT = setTimeout(() => { db_.classList.remove("sure"); db_.textContent = "삭제"; }, 3000);
+      return;
+    }
+    clearTimeout(sureT); removeEntry(c.dataset.id);
+  });
+  bar.append(hb, db_);
+  c.append(p, ico, bar);
+  if (loaded && e.id !== flyingId) c.classList.add("new");
+  return c;
+}
+function render(){
+  const list = admin ? entries : entries.filter(e => !e.hidden);
+  const live = new Set(entries.map(e => e.id));
+  for (const id of els.keys()) if (!live.has(id)) els.delete(id);
+  if (!list.length) {
+    const s = document.createElement("p");
+    s.className = "empty"; s.textContent = "아직 기록이 없어요. 첫 번째 고민을 남겨주세요.";
+    grid.replaceChildren(s);
+    return;
+  }
+  const want = list.map(e => {
+    let c = els.get(e.id);
+    if (!c) { c = makeCard(e); els.set(e.id, c); }
+    if (c.firstChild.textContent !== e.text) c.firstChild.textContent = e.text;
+    c.classList.toggle("is-hidden", e.hidden);
+    c.classList.toggle("waiting", e.id === flyingId);
+    c.querySelector(".hide").textContent = e.hidden ? "되돌리기" : "숨기기";
+    return c;
+  });
+  const now = [...grid.children];
+  if (now.length !== want.length || now.some((c, i) => c !== want[i])) grid.replaceChildren(...want);
+}
+function setStatus(t){
+  if (entries.length) return;
+  const s = document.createElement("p"); s.className = "status"; s.textContent = t;
+  grid.replaceChildren(s);
+}
+
+// ---------- 저장 ----------
+async function toggleHidden(id){
+  const e = entries.find(x => x.id === id);
+  if (!db || !e || !isAdminUser(me)) return;
+  try { await db.doc("entries/" + id).update({hidden: !e.hidden}); }
+  catch (err) { console.warn(err); }
+}
+async function removeEntry(id){
+  if (!db) { entries = entries.filter(x => x.id !== id); render(); return; }
+  if (!isAdminUser(me)) return;
+  try { await db.doc("entries/" + id).delete(); }
+  catch (err) { console.warn(err); }
+}
+form.addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const text = ta.value.trim();
+  if (saving || busy || len(text) < MIN || lines(text) > MAX_LINES) return;
+  if (text === lastSent.text && Date.now() - lastSent.at < 10000) return; // 같은 글 연속 저장 막기
+  saving = true; refresh(); msg.textContent = "기록하는 중…";
+  const data = {text, createdAt: Date.now(), hidden: false};
+  let id;
+  try {
+    if (db) {
+      const ref = db.collection("entries").doc();
+      id = ref.id; flyingId = id;
+      await ref.set(data);
+    } else {
+      id = "local" + data.createdAt; flyingId = id;
+      entries.push({id, ...data}); render();
+    }
+    lastSent = {text, at: Date.now()};
+  } catch (err) {
+    flyingId = null; render();
+    console.warn(err);
+    msg.textContent = err && err.code === "quota_exceeded" ? "저장 공간이 가득 찼어요" : "저장하지 못했어요. 다시 눌러주세요";
+    saving = false; refresh();
+    return;
+  }
+  saving = false; msg.textContent = "";
+  celebrate(id, text);
+});
+
+// ---------- 기록 후 연출: 쪽지 접기 → 날아가 붙기 → 물결 → 보상 안내 → 맨 위로 ----------
+async function waitForCard(id){
+  for (let i = 0; i < 60; i++) {
+    const c = els.get(id);
+    if (c && c.isConnected) return c;
+    await new Promise(r => requestAnimationFrame(r));
+  }
+  return null;
+}
+function scrollTargetFor(card){
+  const tTop = $("aTitle").getBoundingClientRect().top;
+  const titleY = tTop + scrollY - 6 * Z;                       // 아카이브 제목이 맨 위(6px)
+  const r = card.getBoundingClientRect();
+  const maxY = document.documentElement.scrollHeight - innerHeight;
+  // 제목을 맨 위에 둬도 내 카드가 보이면 그 자리, 아니면 내 카드가 화면 가운데 오도록
+  if (r.bottom - (tTop - 6 * Z) <= innerHeight - 40 * Z) return Math.min(titleY, maxY);
+  return Math.min(maxY, r.top + scrollY + r.height / 2 - innerHeight / 2);
+}
+async function celebrate(id, text){
+  busy = true;
+  ta.value = ""; good = ""; refresh();
+  const card = await waitForCard(id);
+  if (!card || reduce) {
+    closeBox(); flyingId = null; render();
+    if (card) { card.classList.remove("waiting"); window.scrollTo(0, scrollTargetFor(card)); card.classList.add("reveal"); }
+    busy = false; armIdle(15000);
+    return;
+  }
+
+  // 1) 작성 상자 → 카드 크기 쪽지로 접히기
+  const from = css(box.getBoundingClientRect());
+  const cr = css(card.getBoundingClientRect());
+  const W = cr.width, H = cr.height;
+  const fly = document.createElement("div");
+  fly.className = "card fly";
+  const fp = document.createElement("p"); fp.textContent = text; fp.style.opacity = "0";
+  fly.append(fp);
+  Object.assign(fly.style, {width: W + "px", height: H + "px",
+    left: (from.left + from.width / 2 - W / 2) + "px", top: (from.top + from.height / 2 - H / 2) + "px",
+    transform: `scale(${from.width / W}, ${from.height / H})`, transition: "transform .5s cubic-bezier(.34,1.4,.5,1)"});
+  document.body.append(fly);
+  box.classList.remove("open"); box.classList.add("closing");
+  box.style.visibility = "hidden";
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  fly.style.transform = "rotate(-4deg)";
+  fp.style.opacity = "1";
+  await wait(650);
+  fly.style.transition = "none";
+  setTimeout(() => { box.style.visibility = ""; box.classList.remove("closing"); box.setAttribute("aria-label", "고민 적기"); ta.tabIndex = -1; send.tabIndex = -1; }, 200);
+
+  // 2) 화면이 내려가는 동안 쪽지가 따라가서 자기 자리에 붙기
+  const y0 = scrollY, y1 = scrollTargetFor(card);
+  const sx = from.left + from.width / 2 - W / 2, sy = from.top + from.height / 2 - H / 2;
+  const D = Math.min(2400, Math.max(1300, 1000 + Math.abs(y1 - y0) / Z * 0.35));
+  const t0 = performance.now();
+  await new Promise(done => {
+    const step = now => {
+      const t = Math.min(1, (now - t0) / D), k = ease(t);
+      window.scrollTo(0, y0 + (y1 - y0) * k);
+      const tgt = css((els.get(id) || card).getBoundingClientRect());
+      const f = ease(Math.min(1, Math.max(0, (t - .12) / .88)));
+      const arc = Math.sin(Math.PI * f) * 90;                    // 살짝 휘어서 날아감
+      const x = sx + (tgt.left - sx) * f + arc;
+      const y = sy + (tgt.top - sy) * f;
+      const rot = -4 * (1 - f) + Math.sin(f * Math.PI * 3) * 3 * (1 - f);
+      fly.style.left = x + "px"; fly.style.top = y + "px";
+      fly.style.transform = `rotate(${rot}deg)`;
+      t < 1 ? requestAnimationFrame(step) : done();
+    };
+    requestAnimationFrame(step);
+  });
+
+  // 3) 착! 붙고, 다른 고민들이 물결처럼 맞아주기
+  const target = els.get(id) || card;
+  flyingId = null;
+  target.classList.remove("waiting", "new");
+  fly.remove();
+  target.classList.add("land");
+  target.addEventListener("animationend", () => target.classList.remove("land"), {once:true});
+  const me = target.getBoundingClientRect();
+  const cx = me.left + me.width / 2, cy = me.top + me.height / 2;
+  for (const c of grid.querySelectorAll(".card")) {
+    if (c === target) continue;
+    const r = c.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) continue;
+    const d = Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy) / Z;
+    c.style.animationDelay = Math.min(1100, 80 + d * .55) + "ms";
+    c.style.setProperty("--r", (r.left < me.left ? -1 : 1) + "deg");
+    c.classList.add("ripple");
+    c.addEventListener("animationend", () => { c.classList.remove("ripple"); c.style.animationDelay = ""; }, {once:true});
+  }
+
+  // 4) 내 카드가 몬젤로 변하기
+  await wait(550);
+  target.classList.add("reveal");
+  setTimeout(() => target.classList.remove("reveal"), 3200);
+  busy = false;
+
+  // 5) 아무도 안 만지면 15초 뒤 맨 위로
+  armIdle(15000);
+}
+
+// ---------- 다음 관람객을 위해 맨 위로 돌아가기 ----------
+let idleTimer, idleMs = 60000;
+function armIdle(ms){ idleMs = ms || idleMs; clearTimeout(idleTimer); idleTimer = setTimeout(backToTop, idleMs); }
+function backToTop(){
+  if (isOpen() || busy) return armIdle(60000);
+  if (scrollY > 0) window.scrollTo({top: 0, behavior: reduce ? "auto" : "smooth"});
+  idleMs = 60000;
+}
+for (const ev of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventListener(ev, () => { if (!busy) armIdle(); }, {passive:true});
+armIdle(60000);
+
+// ---------- 관리자 모드 (Ctrl+Shift+H 또는 주소 끝 #admin) ----------
+function setAdmin(on){ admin = on; document.body.classList.toggle("admin", on); render(); }
+// 관리자 로그인 (Google). 숨기기·삭제는 ADMIN_EMAILS 계정만 가능 (Firestore 규칙에서도 막음)
+let auth = null, me = null;
+const adminText = $("adminText"), adminBtn = $("adminBtn");
+const isAdminUser = u => !!u && u.emailVerified && ADMIN_EMAILS.map(x => x.toLowerCase()).includes((u.email || "").toLowerCase());
+function paintAdmin(){
+  const ok = isAdminUser(me);
+  document.body.classList.toggle("authed", ok);
+  if (!auth) { adminText.textContent = "관리자 모드 (저장소 연결 전)"; adminBtn.hidden = true; return; }
+  adminBtn.hidden = false;
+  if (!me) { adminText.textContent = "관리자 모드"; adminBtn.textContent = "Google로 로그인"; }
+  else if (ok) { adminText.textContent = "관리자: " + me.email; adminBtn.textContent = "로그아웃"; }
+  else { adminText.textContent = "관리자 계정이 아니에요 (" + me.email + ")"; adminBtn.textContent = "로그아웃"; }
+}
+adminBtn.addEventListener("click", async () => {
+  if (!auth) return;
+  try { me ? await signOut(auth) : await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (err) { console.warn(err); adminText.textContent = "로그인하지 못했어요"; }
+});
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey && e.shiftKey && (e.key === "H" || e.key === "h")) { e.preventDefault(); setAdmin(!admin); }
+});
+if (location.hash === "#admin") setAdmin(true);
+window.addEventListener("hashchange", () => setAdmin(location.hash === "#admin"));
+
+// ---------- DB 연결 ----------
+(async () => {
+  try {
+    if (!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("YOUR")) throw new Error("firebase-config.js가 비어 있어요");
+    const app = initializeApp(firebaseConfig);
+    const fs = getFirestore(app);
+    auth = getAuth(app);
+    onAuthStateChanged(auth, u => { me = u; paintAdmin(); });
+    // 아래 코드가 쓰는 모양에 맞춘 작은 연결부
+    db = {
+      doc: p => { const r = doc(fs, p); return {update: d => updateDoc(r, d), delete: () => deleteDoc(r)}; },
+      collection: p => ({
+        doc: () => { const r = doc(collection(fs, p)); return {id: r.id, set: d => setDoc(r, d)}; },
+        orderBy: (f, dir) => ({ onSnapshot: (next, err) => onSnapshot(query(collection(fs, p), orderBy(f, dir)), next, err) })
+      })
+    };
+  } catch (err) { console.warn(err); db = null; }
+  paintAdmin();
+  if (!db) { loaded = true; document.body.classList.add("authed"); setStatus("저장소에 연결되지 않았어요. 이 화면에서 쓴 글은 새로고침하면 사라져요."); return; }
+  const timer = setTimeout(() => setStatus("기록을 아직 불러오지 못했어요. 인터넷 연결을 확인해주세요."), 10000);
+  db.collection("entries").orderBy("createdAt", "asc").onSnapshot(snap => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    entries = snap.docs.map(d => {
+      const v = d.data() || {};
+      return {id: d.id, text: String(v.text || ""), createdAt: Number(v.createdAt) || 0, hidden: !!v.hidden};
+    });
+    render();
+    loaded = true;
+  }, err => {
+    clearTimeout(timer);
+    console.warn(err);
+    setStatus("기록을 불러오지 못했어요.");
+  });
+})();
+refresh();
+}
+</script>
+</body>
+</html>
