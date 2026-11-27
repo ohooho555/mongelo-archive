@@ -133,7 +133,7 @@ body.admin .admin-badge{display:flex;align-items:center;gap:8px}
   <div class="grid" id="grid"><p class="status" id="status">기록을 불러오는 중…</p></div>
 </section>
 <p class="measure" id="measure" aria-hidden="true"></p>
-<div class="admin-badge" id="adminBadge"><span id="adminText">관리자 모드</span> <button type="button" id="adminBtn"></button> <span class="dim">· Ctrl+Shift+H로 끄기</span></div>
+<div class="admin-badge" id="adminBadge"><span id="adminText">관리자 모드</span> <button type="button" id="adminBtn"></button> <span class="dim">· Ctrl+Shift+H 또는 로고 5번 클릭으로 끄기</span></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
@@ -462,9 +462,12 @@ adminBtn.addEventListener("click", async () => {
   catch (err) { console.warn(err); adminText.textContent = "로그인하지 못했어요"; }
 });
 document.addEventListener("keydown", e => {
-  if (e.ctrlKey && e.shiftKey && (e.key === "H" || e.key === "h")) { e.preventDefault(); setAdmin(!admin); }
+  // 한글 입력 상태에서도 되도록 글자(key)가 아니라 키 위치(code)로 확인, Mac은 Cmd도 허용
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.code === "KeyH" || e.key === "H" || e.key === "h")) { e.preventDefault(); setAdmin(!admin); }
 });
 if (location.hash === "#admin") setAdmin(true);
+// 키보드가 안 될 때: 로고를 빠르게 5번 클릭해도 관리자 모드가 켜지고 꺼짐
+{ let n = 0, t; document.querySelector(".logo").addEventListener("click", () => { clearTimeout(t); if (++n >= 5) { n = 0; setAdmin(!admin); } t = setTimeout(() => n = 0, 1500); }); }
 window.addEventListener("hashchange", () => setAdmin(location.hash === "#admin"));
 
 // ---------- DB 연결 ----------

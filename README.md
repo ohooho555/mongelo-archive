@@ -9,7 +9,7 @@
 - `assets/`, `fonts/` — 로고, 캐릭터, 아이콘, Pretendard(SIL OFL 1.1)
 
 ## 관리자
-- 키보드 `Ctrl+Shift+H` (또는 주소 끝 `#admin`) → [Google로 로그인]
+- 키보드 `Ctrl+Shift+H`(Mac은 `Cmd+Shift+H`도 됨), 로고 빠르게 5번 클릭, 또는 주소 끝 `#admin` → [Google로 로그인]
 - `ADMIN_EMAILS`에 있는 계정만 카드의 [숨기기]/[삭제]가 보이고 실행됨
 - 삭제는 [삭제] → 3초 안에 [정말 삭제?]를 한 번 더 눌러야 함. 되돌릴 수 없음
 
