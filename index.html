@@ -28,7 +28,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hint{top:780px}.notice{top:954px}
 .scroll-t{top:1022px;margin:0 0 0 -.5px;font-size:14.345px;line-height:1.193}
 .arrows{top:1067.33px;width:20px;height:293.33px;overflow:visible}
-.arrows path{fill:none;stroke:#000;stroke-width:1.33333;animation:wave 2.6s ease-in-out infinite;animation-delay:calc(var(--i) * 70ms)}
+.arrows path{fill:none;stroke:#000;stroke-width:2;animation:wave 2.2s ease-in-out infinite;animation-delay:calc(var(--i) * 60ms)}
+/* 첫 화면 아래쪽에 항상 보이는 스크롤 안내 (디자인의 화살표가 화면 밖에 있을 때만) */
+.cue{position:absolute;left:50%;top:1043px;z-index:4;margin-left:-22px;width:44px;height:30px;display:flex;justify-content:center;background:none;border:0;padding:0;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s}
+.cue.on{opacity:1;pointer-events:auto}
+.cue svg{width:24px;height:30px;overflow:visible}
+.cue path{fill:none;stroke:#000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:cue 1.4s ease-in-out infinite}
+.cue path:nth-child(2){animation-delay:.18s}.cue path:nth-child(3){animation-delay:.36s}
+@keyframes cue{0%,100%{opacity:.15;transform:translateY(-3px)}50%{opacity:1;transform:translateY(3px)}}
 @keyframes wave{0%,100%{opacity:1}45%{opacity:.15}}
 
 /* 입력 상자: 아래 끝(939)을 고정하고 위로 커진다 */
@@ -125,6 +132,7 @@ body.admin .admin-badge{display:flex;align-items:center;gap:8px}
 
   <p class="abs notice">참여 하신 분들에 한해 특별 보상이 있습니다.<br>솔직하게 기록해주세요.</p>
   <p class="abs scroll-t">scroll</p>
+  <button class="cue" id="cue" type="button" aria-label="아카이브로 내려가기"><svg viewBox="0 0 24 30" aria-hidden="true"><path d="M2 3L12 9L22 3"/><path d="M2 12L12 18L22 12"/><path d="M2 21L12 27L22 21"/></svg></button>
   <svg class="abs arrows" id="arrows" viewBox="0 0 20.6275 294.677" aria-hidden="true"></svg>
 </section>
 
@@ -154,11 +162,26 @@ $("arrows").innerHTML = Array.from({length:25}, (_, i) => {
   return `<path style="--i:${i}" d="M0.313725 ${y}L10.3137 ${y2}L20.3137 ${y}"/>`;
 }).join("");
 
+// ---------- 첫 화면 스크롤 안내: 디자인 화살표가 화면 아래에 가려 있으면 아래쪽에 띄움 ----------
+const cue = $("cue"), hero = document.querySelector(".hero");
+function paintCue(){
+  // 첫 화면(맨 위)에서만, 'scroll' 글자 바로 아래에 굵게 튀는 화살표
+  cue.classList.toggle("on", scrollY < 40 && !box.classList.contains("open"));
+}
+addEventListener("scroll", paintCue, {passive:true});
+addEventListener("resize", paintCue);
+box.addEventListener("transitionend", paintCue);
+cue.addEventListener("click", () => window.scrollTo({top: $("aTitle").getBoundingClientRect().top + scrollY - 6 * Z, behavior: "smooth"}));
+setTimeout(paintCue, 50);
+
 // ---------- 1920 기준 비율 맞춤 ----------
 let Z = 1;
 function fit(){
   Z = document.documentElement.clientWidth / 1920;
   document.documentElement.style.zoom = Z;
+  // 첫 화면은 창 높이에도 맞춤: 창이 1920:1080보다 낮으면 위쪽 화면만 조금 더 줄여서 'scroll'과 화살표까지 한 화면에 보이게
+  const zh = Math.min(1, (window.innerHeight / 1080) / Z);
+  hero.style.zoom = zh;
   $("archive").style.minHeight = (window.innerHeight / Z) + "px";
 }
 fit();
