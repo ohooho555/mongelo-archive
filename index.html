@@ -37,16 +37,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   transform-origin:50% 100%;cursor:text;z-index:5}
 .box .caret{position:absolute;left:22px;top:34px;width:.6px;height:36.8px;background:#000;animation:blink 1.06s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.box .reward{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--beige);font-size:14px;line-height:1.193;opacity:0;transition:opacity .2s}
-.box:not(.open):hover,.box:not(.open):focus-visible{background:#000}
-.box:not(.open):hover .caret,.box:not(.open):focus-visible .caret{background:var(--beige)}
-.box:not(.open):hover .reward,.box:not(.open):focus-visible .reward{opacity:1}
 .box:focus-visible{outline:2px solid #000;outline-offset:4px}
 .box.open{height:617px;background:rgba(229,229,218,.9);cursor:default;animation:swoosh .62s cubic-bezier(.34,1.42,.5,1)}
 @keyframes swoosh{0%{transform:scaleX(1)}35%{transform:scaleX(.9)}70%{transform:scaleX(1.03)}100%{transform:scaleX(1)}}
 .box.closing{animation:shrink .45s cubic-bezier(.6,-.3,.4,1)}
 @keyframes shrink{0%{transform:scaleX(1)}50%{transform:scaleX(1.06)}100%{transform:scaleX(1)}}
-.box.open .caret,.box.open .reward{display:none}
+.box.open .caret{display:none}
 .write{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .18s}
 .box.open .write{opacity:1;pointer-events:auto;transition:opacity .3s .28s}
 .write textarea{flex:1;width:100%;margin:0;border:0;outline:0;resize:none;background:transparent;padding:14px 19px 8px;
@@ -112,7 +108,6 @@ body.admin .admin-badge{display:flex;align-items:center;gap:8px}
 
   <div class="box" id="box" tabindex="0" role="button" aria-label="고민 적기">
     <span class="caret" aria-hidden="true"></span>
-    <span class="reward">작성 후, 유리병 속 몬젤 손가락 인형을 가져가주세요.</span>
     <form class="write" id="form" autocomplete="off">
       <textarea id="ta" maxlength="400" aria-label="외모 고민" tabindex="-1"></textarea>
       <div class="foot">
